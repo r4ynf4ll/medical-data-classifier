@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Data Classifier - Breast Cancer Detection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .description {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+
+        .description h2 {
+            color: #667eea;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .description p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .tests-info {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 13px;
+            color: #333;
+        }
+
+        .tests-info strong {
+            color: #667eea;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .control-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .control-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        button {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .stat-label {
+            color: #999;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            color: #667eea;
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .canvas-container {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .network-section {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #d0d8f0;
+        }
+
+        .network-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .network-canvas-container {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+            overflow: auto;
+        }
+
+        .network-canvas {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .results {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            display: none;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .animation-controls input[type="range"] {
+            width: 100%;
+            margin: 8px 0;
+            cursor: pointer;
+        }
+
+        .results h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .result-item {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border-left: 4px solid #ddd;
+        }
+
+        .result-item.healthy {
+            border-left-color: #4caf50;
+        }
+
+        .result-item.sick {
+            border-left-color: #f44336;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #333;
+            font-size: 13px;
+        }
+
+        .result-values {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .animating {
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        .status-indicator.healthy {
+            background: #4caf50;
+        }
+
+        .status-indicator.sick {
+            background: #f44336;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+            margin: 20px 0;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #e0e0e0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 10px;
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .footer {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏥 Medical Data Classifier</h1>
+        <p class="subtitle">Breast Cancer Detection using Neural Networks</p>
+
+        <div class="description">
+            <h2>About This Application</h2>
+            <p>
+                This web application demonstrates a neural network classifier trained on 400 breast cancer medical measurements.
+                The network uses linear regression combined with a customizable multi-layer perceptron architecture to classify
+                patients as either healthy or sick based on their medical test results.
+            </p>
+            <div class="tests-info">
+                <strong>Medical Tests Used (Features):</strong><br>
+                • Mean radius of cell nuclei<br>
+                • Mean texture (standard deviation of gray-level values)<br>
+                • Mean perimeter of cell nuclei<br>
+                • Mean area of cell nuclei<br>
+                • Mean smoothness of cell contours<br>
+                All features are normalized to [0, 1] range for optimal neural network performance.
+                <br><br>
+                <strong>Classification Threshold:</strong><br>
+                • Network Output < 0.5 = Healthy<br>
+                • Network Output ≥ 0.5 = Sick<br>
+                <br>
+                <strong>Dataset Composition:</strong><br>
+                • Total Samples: 400<br>
+                • Healthy Samples: <span id="healthySampleCount">-</span><br>
+                • Sick Samples: <span id="sickSampleCount">-</span>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="control-section">
+                    <h3>⚙️ Network Configuration</h3>
+                    <div class="form-group">
+                        <label for="hiddenConfig">Hidden Layers Configuration</label>
+                        <input 
+                            type="text" 
+                            id="hiddenConfig" 
+                            placeholder="Leave empty for no hidden layers, or enter: nodes per layer, number of layers (e.g., '3, 2')"
+                        >
+                        <div class="hint">Example: "16, 8, 3" = 16 nodes per layer, 3 layers</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="learningRate">Learning Rate</label>
+                        <input 
+                            type="number" 
+                            id="learningRate" 
+                            value="0.1" 
+                            step="0.01" 
+                            min="0.001" 
+                            max="1"
+                        >
+                        <div class="hint">Controls how fast the network learns</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="epochs">Training Epochs</label>
+                        <input 
+                            type="number" 
+                            id="epochs" 
+                            value="50" 
+                            min="1" 
+                            max="500"
+                        >
+                        <div class="hint">Number of times to iterate through training data</div>
+                    </div>
+                    <button onclick="initializeAndTrain()">🚀 Train Network</button>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-label">Training Progress</div>
+                        <div class="stat-value" id="progressStat">0%</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Accuracy</div>
+                        <div class="stat-value" id="accuracyStat">-</div>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>📊 Classification Results</h3>
+                    <div class="loading" id="loading">
+                        <span class="spinner"></span>
+                        Training in progress...
+                    </div>
+                    <div class="animation-controls" id="animationControls" style="display: none; margin-bottom: 15px;">
+                        <div class="form-group">
+                            <label for="animationSpeed">Animation Speed</label>
+                            <input type="range" id="animationSpeed" min="100" max="2000" value="500" step="100">
+                            <div class="hint" id="speedHint">Fast</div>
+                        </div>
+                        <button onclick="toggleAnimation()">▶ Start Animation</button>
+                        <button onclick="resetAnimation()" style="background: #999;">↻ Reset</button>
+                        <div style="margin-top: 10px; font-size: 12px; color: #667eea; font-weight: 600;">
+                            Sample: <span id="currentSampleDisplay">-</span> / <span id="totalSamplesDisplay">-</span>
+                        </div>
+                    </div>
+                    <div class="results" id="results"></div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="network-section">
+                    <h3>🧠 Neural Network Visualization</h3>
+                    <div class="network-canvas-container">
+                        <canvas id="networkCanvas" class="network-canvas"></canvas>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>📈 Classification Distribution</h3>
+                    <div class="canvas-container">
+                        <canvas id="dataCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Built with vanilla JavaScript • Real-time neural network training visualization</p>
+        </div>
+    </div>
+
+    <script>
+        // Generate synthetic breast cancer data
+        function generateBreastCancerData(count = 400) {
+            const data = [];
+            for (let i = 0; i < count; i++) {
+                const isSick = Math.random() > 0.5 ? 1 : 0;
+                // Generate features with moderate correlation - very mixed
+                // Healthy patients: features centered around 0.40
+                // Sick patients: features centered around 0.60
+                // Large variance for significant overlap
+                const baseValue = isSick ? 0.60 : 0.40;
+                const variance = 0.55;
+                const feature1 = Math.min(1, Math.max(0, baseValue + (Math.random() - 0.5) * variance));
+                const feature2 = Math.min(1, Math.max(0, baseValue + (Math.random() - 0.5) * variance));
+                const feature3 = Math.min(1, Math.max(0, baseValue + (Math.random() - 0.5) * variance));
+                const feature4 = Math.min(1, Math.max(0, baseValue + (Math.random() - 0.5) * variance));
+                const feature5 = Math.min(1, Math.max(0, baseValue + (Math.random() - 0.5) * variance));
+                data.push({
+                    x: [feature1, feature2, feature3, feature4, feature5],
+                    y: isSick
+                });
+            }
+            return data;
+        }
+
+        // Initialize global variables
+        let trainingData = generateBreastCancerData(400);
+        let network = null;
+        let isTraining = false;
+        let animationId = null;
+        let currentAnimationSample = 0;
+        let animationRunning = false;
+        let allResults = [];
+        let classifiedSamples = new Set(); // Track which samples have been classified
+
+        // Neural Network class
+        class NeuralNetwork {
+            constructor(inputSize, hiddenLayers = [], outputSize = 1) {
+                this.layers = [];
+                const layerSizes = [inputSize, ...hiddenLayers, outputSize];
+                
+                for (let i = 0; i < layerSizes.length - 1; i++) {
+                    const weights = this.initializeWeights(layerSizes[i], layerSizes[i + 1]);
+                    this.layers.push({
+                        weights: weights,
+                        biases: Array(layerSizes[i + 1]).fill(0).map(() => Math.random() * 0.1 - 0.05),
+                        activations: null,
+                        deltas: null,
+                        // Add velocity for momentum
+                        weightVelocity: weights.map(row => row.map(() => 0)),
+                        biasVelocity: Array(layerSizes[i + 1]).fill(0)
+                    });
+                }
+                this.activationHistory = [];
+            }
+
+            initializeWeights(rows, cols) {
+                const weights = [];
+                const limit = Math.sqrt(6 / (rows + cols));
+                for (let i = 0; i < rows; i++) {
+                    weights[i] = [];
+                    for (let j = 0; j < cols; j++) {
+                        weights[i][j] = (Math.random() - 0.5) * 2 * limit;
+                    }
+                }
+                return weights;
+            }
+
+            sigmoid(x) {
+                return 1 / (1 + Math.exp(-Math.max(-500, Math.min(500, x))));
+            }
+
+            sigmoid_derivative(x) {
+                return x * (1 - x);
+            }
+
+            forward(input) {
+                this.activationHistory = [input];
+                let current = input;
+
+                for (let layerIdx = 0; layerIdx < this.layers.length; layerIdx++) {
+                    const layer = this.layers[layerIdx];
+                    const output = [];
+                    for (let j = 0; j < layer.weights[0].length; j++) {
+                        let sum = layer.biases[j];
+                        for (let i = 0; i < current.length; i++) {
+                            sum += current[i] * layer.weights[i][j];
+                        }
+                        if (isNaN(sum)) {
+                            console.warn(`NaN in layer ${layerIdx}, node ${j}`);
+                        }
+                        const activation = this.sigmoid(sum);
+                        output.push(activation);
+                    }
+                    current = output;
+                    this.activationHistory.push([...current]);
+                }
+
+                if (isNaN(current[0])) {
+                    console.warn('NaN output detected');
+                }
+                return current[0];
+            }
+
+            backward(input, target, learningRate) {
+                // Calculate output error
+                const outputs = this.activationHistory[this.activationHistory.length - 1];
+                const outputErrors = outputs.map((out, idx) => (out - target) * this.sigmoid_derivative(out));
+
+                // Store deltas for each layer
+                let deltas = new Array(this.layers.length);
+                deltas[deltas.length - 1] = outputErrors;
+                
+                // Debug first backward pass
+                if (!this.debugged) {
+                    console.log('First backward pass:');
+                    console.log('Output:', outputs[0], 'Target:', target);
+                    console.log('Output delta:', outputErrors[0]);
+                    this.debugged = true;
+                }
+
+                // Backpropagate errors
+                for (let l = this.layers.length - 2; l >= 0; l--) {
+                    const layer = this.layers[l];
+                    const nextLayer = this.layers[l + 1];
+                    const activations = this.activationHistory[l + 1];
+                    const nextDeltas = deltas[l + 1];
+                    const currDeltas = [];
+                    // For each node in current layer
+                    for (let i = 0; i < activations.length; i++) {
+                        let error = 0;
+                        // Sum errors from all nodes in next layer
+                        for (let j = 0; j < nextDeltas.length; j++) {
+                            // nextLayer.weights[i][j] is the weight from node i (current layer) to node j (next layer)
+                            error += nextDeltas[j] * nextLayer.weights[i][j];
+                        }
+                        currDeltas[i] = error * this.sigmoid_derivative(activations[i]);
+                    }
+                    deltas[l] = currDeltas;
+                }
+
+                // Update weights and biases with momentum
+                const momentum = 0.9;
+                for (let l = 0; l < this.layers.length; l++) {
+                    const layer = this.layers[l];
+                    const prevActivations = this.activationHistory[l];
+                    const layerDeltas = deltas[l];
+                    for (let i = 0; i < layer.weights.length; i++) {
+                        for (let j = 0; j < layer.weights[i].length; j++) {
+                            const gradient = layerDeltas[j] * prevActivations[i];
+                            layer.weightVelocity[i][j] = momentum * layer.weightVelocity[i][j] - learningRate * gradient;
+                            layer.weights[i][j] += layer.weightVelocity[i][j];
+                        }
+                    }
+                    for (let j = 0; j < layer.biases.length; j++) {
+                        layer.biasVelocity[j] = momentum * layer.biasVelocity[j] - learningRate * layerDeltas[j];
+                        layer.biases[j] += layer.biasVelocity[j];
+                    }
+                }
+            }
+
+            train(data, epochs, learningRate, onEpochComplete) {
+                for (let epoch = 0; epoch < epochs; epoch++) {
+                    // Shuffle data each epoch for better generalization
+                    const shuffledData = [...data];
+                    for (let i = shuffledData.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [shuffledData[i], shuffledData[j]] = [shuffledData[j], shuffledData[i]];
+                    }
+                    
+                    let totalError = 0;
+                    
+                    for (let sample of shuffledData) {
+                        const output = this.forward(sample.x);
+                        this.backward(sample.x, sample.y, learningRate);
+                        totalError += Math.pow(output - sample.y, 2);
+                    }
+
+                    const avgError = totalError / data.length;
+                    
+                    // Debug: Log first few epochs
+                    if (epoch < 3) {
+                        console.log(`Epoch ${epoch}: avgError=${avgError.toFixed(4)}`);
+                        console.log('Output layer weights sample:', this.layers[this.layers.length-1].weights[0].slice(0,3));
+                    }
+                    
+                    onEpochComplete(epoch, epochs, avgError);
+                }
+            }
+
+            predict(input) {
+                return this.forward(input);
+            }
+
+            getLayerSizes() {
+                const sizes = [5]; // Input size
+                for (let layer of this.layers) {
+                    sizes.push(layer.weights[0].length);
+                }
+                return sizes;
+            }
+        }
+
+        // Canvas visualization functions
+        function drawNetworkVisualization() {
+            if (!network) return;
+
+            const canvas = document.getElementById('networkCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = canvas.parentElement.clientWidth - 30;
+            canvas.height = 300;
+
+            const layerSizes = network.getLayerSizes();
+            const padding = 40;
+            const width = canvas.width - 2 * padding;
+            const height = canvas.height - 2 * padding;
+            const maxLayerSize = Math.max(...layerSizes);
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw connections (weights)
+            ctx.strokeStyle = 'rgba(200, 200, 200, 0.4)';
+            ctx.lineWidth = 1;
+
+            for (let l = 0; l < network.layers.length; l++) {
+                const layer = network.layers[l];
+                const x1 = padding + (l / (network.layers.length)) * width;
+                const x2 = padding + ((l + 1) / (network.layers.length)) * width;
+                const y1Offset = (height / (layerSizes[l] + 1));
+                const y2Offset = (height / (layerSizes[l + 1] + 1));
+
+                for (let i = 0; i < layer.weights.length; i++) {
+                    for (let j = 0; j < layer.weights[i].length; j++) {
+                        const weight = layer.weights[i][j];
+                        const y1 = padding + (i + 1) * y1Offset;
+                        const y2 = padding + (j + 1) * y2Offset;
+
+                        // Weight strength determines color
+                        const intensity = Math.min(1, Math.abs(weight) * 5);
+                        ctx.strokeStyle = weight > 0 
+                            ? `rgba(100, 150, 255, ${intensity * 0.6})` 
+                            : `rgba(255, 100, 100, ${intensity * 0.6})`;
+                        ctx.lineWidth = Math.abs(weight) * 3;
+
+                        ctx.beginPath();
+                        ctx.moveTo(x1, y1);
+                        ctx.lineTo(x2, y2);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // Draw nodes
+            for (let l = 0; l < layerSizes.length; l++) {
+                const x = padding + (l / (network.layers.length)) * width;
+                const yOffset = (height / (layerSizes[l] + 1));
+
+                for (let i = 0; i < layerSizes[l]; i++) {
+                    const y = padding + (i + 1) * yOffset;
+                    const activation = network.activationHistory[l] ? network.activationHistory[l][i] : 0;
+
+                    // Node color based on activation
+                    const hue = activation * 120;
+                    ctx.fillStyle = `hsl(${hue}, 70%, 50%)`;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    // Label for input and output
+                    if (l === 0) {
+                        ctx.fillStyle = '#666';
+                        ctx.font = '11px Arial';
+                        ctx.textAlign = 'right';
+                        ctx.fillText(`F${i + 1}`, x - 15, y + 3);
+                    }
+                    if (l === layerSizes.length - 1) {
+                        ctx.fillStyle = '#666';
+                        ctx.font = '11px Arial';
+                        ctx.textAlign = 'left';
+                        ctx.fillText(activation > 0.5 ? 'Sick' : 'Healthy', x + 15, y + 3);
+                    }
+                }
+            }
+
+            // Draw layer labels
+            ctx.fillStyle = '#667eea';
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = 'center';
+            for (let l = 0; l < layerSizes.length; l++) {
+                const x = padding + (l / (network.layers.length)) * width;
+                let label = '';
+                if (l === 0) label = 'Input (5)';
+                else if (l === layerSizes.length - 1) label = 'Output (1)';
+                else label = `Hidden (${layerSizes[l]})`;
+                ctx.fillText(label, x, canvas.height - 15);
+            }
+        }
+
+        function drawDataDistribution() {
+            const canvas = document.getElementById('dataCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = canvas.parentElement.clientWidth - 30;
+            canvas.height = 250;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const padding = 40;
+            const plotWidth = canvas.width - 2 * padding;
+            const plotHeight = canvas.height - 2 * padding;
+
+            // Draw axes
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(padding, canvas.height - padding);
+            ctx.lineTo(canvas.width - padding, canvas.height - padding);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(padding, canvas.height - padding);
+            ctx.lineTo(padding, padding);
+            ctx.stroke();
+
+            // Plot data points (using first two features)
+            for (let i = 0; i < trainingData.length; i++) {
+                const data = trainingData[i];
+                const x = padding + data.x[0] * plotWidth;
+                const y = canvas.height - padding - data.x[1] * plotHeight;
+
+                // Draw outer ring showing actual label (green=healthy, red=sick)
+                ctx.strokeStyle = data.y === 1 ? '#ff6b6b' : '#51cf66';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(x, y, 6, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Fill color shows prediction
+                let color = '#000000'; // Default: black (unclassified)
+                if (classifiedSamples.has(i) && allResults && allResults[i]) {
+                    color = allResults[i].predicted === 1 ? '#ff6b6b' : '#51cf66';
+                }
+
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(x, y, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Legend
+            ctx.font = 'bold 11px Arial';
+            
+            // Ring = Actual label
+            ctx.strokeStyle = '#51cf66';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(padding + 16, padding + 16, 5, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = '#333';
+            ctx.textAlign = 'left';
+            ctx.fillText('Ring: Actual (Green=Healthy)', padding + 28, padding + 20);
+
+            ctx.strokeStyle = '#ff6b6b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(padding + 16, padding + 36, 5, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = '#333';
+            ctx.fillText('Ring: Actual (Red=Sick)', padding + 28, padding + 40);
+
+            // Dot = Prediction
+            ctx.fillStyle = '#51cf66';
+            ctx.beginPath();
+            ctx.arc(padding + 240, padding + 16, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#333';
+            ctx.fillText('Dot: Predicted Healthy', padding + 252, padding + 20);
+
+            ctx.fillStyle = '#ff6b6b';
+            ctx.beginPath();
+            ctx.arc(padding + 240, padding + 36, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#333';
+            ctx.fillText('Dot: Predicted Sick', padding + 252, padding + 40);
+
+            // Axis labels
+            ctx.fillStyle = '#666';
+            ctx.font = '11px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Feature 1', canvas.width / 2, canvas.height - 10);
+            ctx.save();
+            ctx.translate(15, canvas.height / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('Feature 2', 0, 0);
+            ctx.restore();
+
+            // Add click event for showing sample values
+            canvas.onclick = function(event) {
+                const rect = canvas.getBoundingClientRect();
+                const mouseX = event.clientX - rect.left;
+                const mouseY = event.clientY - rect.top;
+                const padding = 40;
+                const plotWidth = canvas.width - 2 * padding;
+                const plotHeight = canvas.height - 2 * padding;
+                for (let i = 0; i < trainingData.length; i++) {
+                    const data = trainingData[i];
+                    const x = padding + data.x[0] * plotWidth;
+                    const y = canvas.height - padding - data.x[1] * plotHeight;
+                    const dx = mouseX - x;
+                    const dy = mouseY - y;
+                    if (dx * dx + dy * dy <= 16) { // within radius 4
+                        // Show values for this sample
+                        const r = allResults[i] || { features: data.x, predicted: null, probability: null, actual: data.y };
+                        const sampleNum = i + 1;
+                        const resultHTML = `
+                            <div class="result-item ${r.predicted === 1 ? 'sick' : r.predicted === 0 ? 'healthy' : ''}">
+                                <div class="result-label">
+                                    <span class="status-indicator ${r.predicted === 1 ? 'sick' : r.predicted === 0 ? 'healthy' : ''}"></span>
+                                    Sample ${sampleNum}: ${r.predicted === 1 ? 'Sick' : r.predicted === 0 ? 'Healthy' : 'Unclassified'}${r.probability !== null ? ` (${(r.probability * 100).toFixed(1)}%)` : ''}
+                                </div>
+                                <div class="result-values">
+                                    Actual: ${r.actual === 1 ? 'Sick' : 'Healthy'} | 
+                                    F1: ${r.features[0].toFixed(4)}, F2: ${r.features[1].toFixed(4)}, F3: ${r.features[2].toFixed(4)}, F4: ${r.features[3].toFixed(4)}, F5: ${r.features[4].toFixed(4)}
+                                </div>
+                            </div>
+                        `;
+                        document.getElementById('results').innerHTML = resultHTML;
+                        document.getElementById('results').classList.add('show');
+                        document.getElementById('currentSampleDisplay').textContent = sampleNum;
+                        break;
+                    }
+                }
+            };
+        }
+
+        async function initializeAndTrain() {
+            if (isTraining) return;
+            isTraining = true;
+
+            const hiddenConfigStr = document.getElementById('hiddenConfig').value.trim();
+            const learningRate = parseFloat(document.getElementById('learningRate').value);
+            const epochs = parseInt(document.getElementById('epochs').value);
+
+            let hiddenLayers = [];
+            if (hiddenConfigStr) {
+                const parts = hiddenConfigStr.split(',').map(s => s.trim());
+                if (parts.length === 2) {
+                    const nodesPerLayer = parseInt(parts[0]);
+                    const numLayers = parseInt(parts[1]);
+                    if (!isNaN(nodesPerLayer) && !isNaN(numLayers) && nodesPerLayer > 0 && numLayers > 0) {
+                        hiddenLayers = Array(numLayers).fill(nodesPerLayer);
+                    }
+                }
+            }
+
+            // Initialize network
+            network = new NeuralNetwork(5, hiddenLayers, 1);
+
+            // Draw initial network
+            drawNetworkVisualization();
+            drawDataDistribution();
+
+            // Show loading indicator
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('results').classList.remove('show');
+
+            // Train with animation
+            let epoch = 0;
+            const onEpochComplete = (currentEpoch, totalEpochs, avgError) => {
+                epoch = currentEpoch;
+                const progress = Math.round((currentEpoch / totalEpochs) * 100);
+                document.getElementById('progressStat').textContent = progress + '%';
+
+                // Update network visualization periodically
+                if (currentEpoch % 1 === 0) {
+                    drawNetworkVisualization();
+                }
+            };
+
+            // Train the network
+            network.train(trainingData, epochs, learningRate, onEpochComplete);
+
+            // Classify all data and display results
+            document.getElementById('loading').classList.remove('show');
+            const results = [];
+            let correctCount = 0;
+
+            for (let i = 0; i < trainingData.length; i++) {
+                const data = trainingData[i];
+                const prediction = network.predict(data.x);
+                const predicted = (typeof prediction === 'number' && !isNaN(prediction)) ? (prediction > 0.5 ? 1 : 0) : null;
+                if (predicted === data.y) {
+                    correctCount++;
+                }
+                results.push({
+                    predicted: predicted,
+                    probability: prediction,
+                    actual: data.y,
+                    features: data.x
+                });
+            }
+
+            const accuracy = (correctCount / trainingData.length * 100).toFixed(2);
+            document.getElementById('accuracyStat').textContent = accuracy + '%';
+
+            // Store results for animation
+            allResults = results;
+            currentAnimationSample = 0;
+            classifiedSamples.clear(); // Clear previous classifications
+
+            // Show animation controls
+            const animControls = document.getElementById('animationControls');
+            animControls.style.display = 'block';
+            document.getElementById('totalSamplesDisplay').textContent = trainingData.length;
+
+            // Cache the animation button
+            const buttons = animControls.querySelectorAll('button');
+            animationButton = buttons[0]; // First button is play/pause
+
+            // Display first sample
+            displayCurrentSample();
+            network.forward(allResults[0].features);
+            drawNetworkVisualization();
+            drawDataDistribution();
+
+            isTraining = false;
+        }
+
+        // Track animation button
+        let animationButton = null;
+
+        function updateAnimationSpeedHint() {
+            const speed = parseInt(document.getElementById('animationSpeed').value);
+            const hint = document.getElementById('speedHint');
+            if (speed >= 1700) hint.textContent = 'Slow';
+            else if (speed >= 1200) hint.textContent = 'Medium-Slow';
+            else if (speed >= 700) hint.textContent = 'Medium';
+            else if (speed >= 300) hint.textContent = 'Fast';
+            else hint.textContent = 'Very Fast';
+        }
+
+        function displayCurrentSample() {
+            if (!allResults || allResults.length === 0) return;
+            
+            const r = allResults[currentAnimationSample];
+            const sampleNum = currentAnimationSample + 1;
+            const probDisplay = (typeof r.probability === 'number' && !isNaN(r.probability)) ? (r.probability * 100).toFixed(1) + '%' : 'N/A';
+            
+            const resultHTML = `
+                <div class="result-item ${r.predicted === 1 ? 'sick' : 'healthy'}">
+                    <div class="result-label">
+                        <span class="status-indicator ${r.predicted === 1 ? 'sick' : 'healthy'}"></span>
+                        Sample ${sampleNum}: ${r.predicted === 1 ? 'Sick' : 'Healthy'} (${probDisplay})
+                    </div>
+                    <div class="result-values">
+                        Actual: ${r.actual === 1 ? 'Sick' : 'Healthy'} | 
+                        F1: ${r.features[0].toFixed(4)}, F2: ${r.features[1].toFixed(4)}, F3: ${r.features[2].toFixed(4)}, F4: ${r.features[3].toFixed(4)}, F5: ${r.features[4].toFixed(4)}
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('results').innerHTML = resultHTML;
+            document.getElementById('currentSampleDisplay').textContent = sampleNum;
+        }
+
+        function runAnimation() {
+            if (!allResults || allResults.length === 0) {
+                animationRunning = false;
+                return;
+            }
+
+            // Process current sample
+            network.forward(allResults[currentAnimationSample].features);
+            drawNetworkVisualization();
+            displayCurrentSample();
+
+            // Mark this sample as classified
+            classifiedSamples.add(currentAnimationSample);
+            drawDataDistribution();
+
+            // Update training progress
+            const progress = Math.round((currentAnimationSample / allResults.length) * 100);
+            document.getElementById('progressStat').textContent = progress + '%';
+
+            // Calculate and update accuracy up to current sample
+            let correctCount = 0;
+            for (let i = 0; i <= currentAnimationSample; i++) {
+                if (allResults[i].predicted === allResults[i].actual) {
+                    correctCount++;
+                }
+            }
+            const accuracy = (correctCount / (currentAnimationSample + 1) * 100).toFixed(2);
+            document.getElementById('accuracyStat').textContent = accuracy + '%';
+
+            currentAnimationSample++;
+
+            if (currentAnimationSample >= allResults.length) {
+                currentAnimationSample = allResults.length - 1;
+                animationRunning = false;
+                if (animationButton) animationButton.textContent = '▶ Start Animation';
+                // Final progress and accuracy
+                document.getElementById('progressStat').textContent = '100%';
+                let finalCorrect = 0;
+                for (let i = 0; i < allResults.length; i++) {
+                    if (allResults[i].predicted === allResults[i].actual) {
+                        finalCorrect++;
+                    }
+                }
+                const finalAccuracy = (finalCorrect / allResults.length * 100).toFixed(2);
+                document.getElementById('accuracyStat').textContent = finalAccuracy + '%';
+                return;
+            }
+
+            const speed = parseInt(document.getElementById('animationSpeed').value);
+            animationId = setTimeout(runAnimation, speed);
+        }
+
+        function toggleAnimation() {
+            if (!animationButton) {
+                const animControls = document.getElementById('animationControls');
+                const buttons = animControls.querySelectorAll('button');
+                animationButton = buttons[0]; // First button is the play/pause button
+            }
+            
+            if (animationRunning) {
+                animationRunning = false;
+                clearTimeout(animationId);
+                animationButton.textContent = '▶ Start Animation';
+            } else {
+                animationRunning = true;
+                animationButton.textContent = '⏸ Pause Animation';
+                runAnimation();
+            }
+        }
+
+        function resetAnimation() {
+            animationRunning = false;
+            clearTimeout(animationId);
+            currentAnimationSample = 0;
+            classifiedSamples.clear(); // Clear all classifications
+            if (animationButton) animationButton.textContent = '▶ Start Animation';
+            if (allResults.length > 0) {
+                displayCurrentSample();
+                network.forward(allResults[0].features);
+                drawNetworkVisualization();
+                drawDataDistribution();
+                
+                // Reset progress and accuracy to show first sample only
+                document.getElementById('progressStat').textContent = '0%';
+                document.getElementById('accuracyStat').textContent = (allResults[0].actual === allResults[0].predicted ? 100 : 0) + '%';
+            }
+        }
+
+        // Initial visualization on load
+        window.addEventListener('load', () => {
+            drawDataDistribution();
+            
+            // Count and display healthy vs sick samples
+            let healthyCount = 0;
+            let sickCount = 0;
+            for (let data of trainingData) {
+                if (data.y === 1) {
+                    sickCount++;
+                } else {
+                    healthyCount++;
+                }
+            }
+            document.getElementById('healthySampleCount').textContent = healthyCount;
+            document.getElementById('sickSampleCount').textContent = sickCount;
+        });
+
+        // Redraw on window resize
+        window.addEventListener('resize', () => {
+            if (network) {
+                drawNetworkVisualization();
+            }
+            drawDataDistribution();
+        });
+
+        // Update speed hint when slider changes
+        document.addEventListener('DOMContentLoaded', () => {
+            const speedSlider = document.getElementById('animationSpeed');
+            if (speedSlider) {
+                speedSlider.addEventListener('input', updateAnimationSpeedHint);
+                updateAnimationSpeedHint();
+            }
+        });
+    </script>
+</body>
+</html>
