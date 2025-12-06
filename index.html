@@ -377,7 +377,7 @@
         <div class="description">
             <h2>About This Application</h2>
             <p>
-                This web application demonstrates a neural network classifier trained on 400 breast cancer medical measurements.
+                This web application demonstrates a neural network classifier trained on 200 breast cancer medical measurements.
                 The network uses linear regression combined with a customizable multi-layer perceptron architecture to classify
                 patients as either healthy or sick based on their medical test results.
             </p>
@@ -395,7 +395,7 @@
                 • Network Output ≥ 0.5 = Sick<br>
                 <br>
                 <strong>Dataset Composition:</strong><br>
-                • Total Samples: 400<br>
+                • Total Samples: 200<br>
                 • Healthy Samples: <span id="healthySampleCount">-</span><br>
                 • Sick Samples: <span id="sickSampleCount">-</span>
             </div>
@@ -497,7 +497,7 @@
 
     <script>
         // Generate synthetic breast cancer data
-        function generateBreastCancerData(count = 400) {
+        function generateBreastCancerData(count = 200) {
             const data = [];
             for (let i = 0; i < count; i++) {
                 const isSick = Math.random() > 0.5 ? 1 : 0;
@@ -521,7 +521,7 @@
         }
 
         // Initialize global variables
-        let trainingData = generateBreastCancerData(400);
+        let trainingData = generateBreastCancerData(200);
         let network = null;
         let isTraining = false;
         let animationId = null;
@@ -803,24 +803,24 @@
             const ctx = canvas.getContext('2d');
             
             canvas.width = canvas.parentElement.clientWidth - 30;
-            canvas.height = 250;
+            canvas.height = 350;
 
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
             const padding = 40;
             const plotWidth = canvas.width - 2 * padding;
-            const plotHeight = canvas.height - 2 * padding;
+            const plotHeight = canvas.height - 2 * padding - 60; // Extra space for legend below
 
             // Draw axes
             ctx.strokeStyle = '#333';
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.moveTo(padding, canvas.height - padding);
-            ctx.lineTo(canvas.width - padding, canvas.height - padding);
+            ctx.moveTo(padding, canvas.height - padding - 60);
+            ctx.lineTo(canvas.width - padding, canvas.height - padding - 60);
             ctx.stroke();
 
             ctx.beginPath();
-            ctx.moveTo(padding, canvas.height - padding);
+            ctx.moveTo(padding, canvas.height - padding - 60);
             ctx.lineTo(padding, padding);
             ctx.stroke();
 
@@ -828,7 +828,7 @@
             for (let i = 0; i < trainingData.length; i++) {
                 const data = trainingData[i];
                 const x = padding + data.x[0] * plotWidth;
-                const y = canvas.height - padding - data.x[1] * plotHeight;
+                const y = canvas.height - padding - 60 - data.x[1] * plotHeight;
 
                 // Draw outer ring showing actual label (green=healthy, red=sick)
                 ctx.strokeStyle = data.y === 1 ? '#ff6b6b' : '#51cf66';
@@ -849,49 +849,51 @@
                 ctx.fill();
             }
 
-            // Legend
+            // Legend - positioned below the graph
+            const legendY = canvas.height - 50;
             ctx.font = 'bold 11px Arial';
             
-            // Ring = Actual label
+            // Ring = Actual label (left side)
             ctx.strokeStyle = '#51cf66';
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.arc(padding + 16, padding + 16, 5, 0, Math.PI * 2);
+            ctx.arc(padding + 10, legendY, 5, 0, Math.PI * 2);
             ctx.stroke();
             ctx.fillStyle = '#333';
             ctx.textAlign = 'left';
-            ctx.fillText('Ring: Actual (Green=Healthy)', padding + 28, padding + 20);
+            ctx.fillText('Actual: Healthy', padding + 22, legendY + 4);
 
             ctx.strokeStyle = '#ff6b6b';
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.arc(padding + 16, padding + 36, 5, 0, Math.PI * 2);
+            ctx.arc(padding + 10, legendY + 20, 5, 0, Math.PI * 2);
             ctx.stroke();
             ctx.fillStyle = '#333';
-            ctx.fillText('Ring: Actual (Red=Sick)', padding + 28, padding + 40);
+            ctx.fillText('Actual: Sick', padding + 22, legendY + 24);
 
-            // Dot = Prediction
+            // Dot = Prediction (right side)
+            const rightLegendX = canvas.width / 2 + 20;
             ctx.fillStyle = '#51cf66';
             ctx.beginPath();
-            ctx.arc(padding + 240, padding + 16, 4, 0, Math.PI * 2);
+            ctx.arc(rightLegendX, legendY, 4, 0, Math.PI * 2);
             ctx.fill();
             ctx.fillStyle = '#333';
-            ctx.fillText('Dot: Predicted Healthy', padding + 252, padding + 20);
+            ctx.fillText('Predicted: Healthy', rightLegendX + 12, legendY + 4);
 
             ctx.fillStyle = '#ff6b6b';
             ctx.beginPath();
-            ctx.arc(padding + 240, padding + 36, 4, 0, Math.PI * 2);
+            ctx.arc(rightLegendX, legendY + 20, 4, 0, Math.PI * 2);
             ctx.fill();
             ctx.fillStyle = '#333';
-            ctx.fillText('Dot: Predicted Sick', padding + 252, padding + 40);
+            ctx.fillText('Predicted: Sick', rightLegendX + 12, legendY + 24);
 
             // Axis labels
             ctx.fillStyle = '#666';
             ctx.font = '11px Arial';
             ctx.textAlign = 'center';
-            ctx.fillText('Feature 1', canvas.width / 2, canvas.height - 10);
+            ctx.fillText('Feature 1', canvas.width / 2, canvas.height - padding - 65);
             ctx.save();
-            ctx.translate(15, canvas.height / 2);
+            ctx.translate(15, canvas.height / 2 - 30);
             ctx.rotate(-Math.PI / 2);
             ctx.fillText('Feature 2', 0, 0);
             ctx.restore();
@@ -903,11 +905,11 @@
                 const mouseY = event.clientY - rect.top;
                 const padding = 40;
                 const plotWidth = canvas.width - 2 * padding;
-                const plotHeight = canvas.height - 2 * padding;
+                const plotHeight = canvas.height - 2 * padding - 60;
                 for (let i = 0; i < trainingData.length; i++) {
                     const data = trainingData[i];
                     const x = padding + data.x[0] * plotWidth;
-                    const y = canvas.height - padding - data.x[1] * plotHeight;
+                    const y = canvas.height - padding - 60 - data.x[1] * plotHeight;
                     const dx = mouseX - x;
                     const dy = mouseY - y;
                     if (dx * dx + dy * dy <= 16) { // within radius 4
